@@ -24,19 +24,19 @@ It's a Windows desktop app with a CustomTkinter GUI, built on ReportLab (PDF), p
 
 ## Features
 
-- **Exact label size** — enter width and height in inches; the PDF page is set to those dimensions, so a label prints at the size you asked for.
-- **Inches / Points toggle** — switch units at any time; per-line values convert automatically.
-- **Built-in PDF fonts** — Helvetica, Times-Roman, Courier, no extra files needed.
-- **TTF fonts** — browse to any `.ttf`; it's used in both the live preview and the PDF.
-- **Per-line control** — up to 10 lines, each with its own font size, vertical offset, and hex color (color picker included).
-- **Rivet holes** — optional 2-hole or 4-hole punches with a set diameter and edge margin, drawn as outlines on the PDF.
-- **Label border and fill** — pick hex colors for the outline, background, and hole outlines.
-- **CSV header mapping** — map any column to any label line from a dropdown; leave it on `<auto>` to fall back to `Line1`/`Line 1`/positional.
-- **CSV parsing that doesn't mangle your data** — auto-detects the delimiter (comma, semicolon, tab, or pipe), strips a UTF-8 BOM, and reads every cell as text so identifiers like `007` or `1.50` print verbatim instead of becoming `7` or `1.5`.
-- **Live preview** — a 150 DPI canvas updates as you type; flip on "Preview from CSV" to render the actual first row.
-- **JSON templates** — save and load the full settings set (geometry, fonts, colors, mapping) for reuse across jobs.
-- **Settings persistence** — the last-used settings save to `%APPDATA%\MMRTagTool\settings.json` on generate.
-- **One-click EXE build** — ships as plain Python source; the included bootstrapper packages it into a standalone Windows executable with PyInstaller.
+- Enter the width and height in inches. The PDF page matches those dimensions.
+- Switch between inches and points at any time. The app converts each line’s values automatically.
+- Helvetica, Times-Roman and Courier need no extra files.
+- Choose a `.ttf` file to use it in the live preview and PDF.
+- Set the font size, vertical offset and hex color for up to 10 lines. A color picker is included.
+- Draw 2 or 4 rivet hole outlines on the PDF at the diameter and edge margin you choose.
+- Pick hex colors for the border, background and hole outlines.
+- Use the dropdown to map any CSV column to a line. Leave it on `<auto>` to try `Line1`, `Line 1` and then the column position.
+- The reader detects commas, semicolons, tabs and pipes, strips a UTF-8 BOM and reads every cell as text. Identifiers such as `007` and `1.50` print as written, without conversion to `7` or `1.5`.
+- The 150 DPI preview updates as you type. Turn on "Preview from CSV" to see the first row.
+- Save geometry, fonts, colors and column mappings in a JSON template and load it for the next job.
+- When you generate labels, the app saves your settings to `%APPDATA%\AutomatedTagCreator\settings.json`.
+- The included bootstrapper packages the Python source as a standalone Windows executable in one click using PyInstaller.
 
 ---
 
