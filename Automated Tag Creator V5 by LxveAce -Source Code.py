@@ -19,7 +19,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 
-__version__ = "5.0.0"
+__version__ = "5.1.0"
 APP_TITLE = "Automated Tag Creator V5 by LxveAce"
 
 DEFAULT_SETTINGS = {
