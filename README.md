@@ -4,7 +4,7 @@
 
 Each CSV row becomes one print-ready PDF label.
 
-Set the label size in inches and check the live preview. Set the font, size and color for each line and add rivet holes if needed.
+Enter the dimensions of your label stock in inches. Check each line's font, size and color in the preview and add rivet holes if you need them.
 
 [![License: MIT](https://img.shields.io/github/license/LxveAce/Automated-Tag-Production)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
@@ -73,7 +73,7 @@ python "Automated Tag Creator V5 by LxveAce -Source Code.py"
 3. Set per-line font sizes, vertical heights, and colors as needed.
 4. Optionally enable **Rivet holes** and set the hole size and edge margin.
 5. Use **Header Mapping** to assign CSV columns to lines, or leave it on `<auto>`.
-6. Flip on **Preview from CSV** to check that the first row renders the way you want.
+6. Turn on **Preview from CSV** and check the first label.
 7. Click **Generate PDF**.
 
 ---
@@ -104,7 +104,7 @@ pyinstaller --noconfirm --onefile --windowed `
     "Automated Tag Creator V5 by LxveAce -Source Code.py"
 ```
 
-The executable lands in `dist\`. Useful flags: `--icon path\to\icon.ico` to embed an icon, `--clean` to clear the PyInstaller cache first.
+Look for the EXE in `dist\`. To add an icon, pass `--icon path\to\icon.ico`. To clear the PyInstaller cache before building, pass `--clean`.
 
 > PyInstaller builds for the OS it runs on. Build the Windows EXE on Windows.
 

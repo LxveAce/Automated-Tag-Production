@@ -11,11 +11,11 @@ Send vulnerability reports by email.
 - **Email:** lxveace@proton.me
 - **Subject line:** `[SECURITY] Automated-Tag-Production — <brief description>`
 
-Include these details if available.
+Describe the problem and include any supporting details.
 
 1. A description of the vulnerability and its potential impact
 2. Steps to reproduce or a proof-of-concept (if applicable)
-3. Any suggested mitigations you have in mind
+3. Any steps you know that reduce the risk
 
 Do **not** open a public GitHub issue for security vulnerabilities.
 

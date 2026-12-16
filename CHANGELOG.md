@@ -28,14 +28,11 @@ I use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) to record notable
 
 ## [5.0.0] - 2025-12-23
 
-Initial public release of the V5 tag/label PDF generator.
+This was the first public release of the V5 tag and label PDF generator.
 
 ### Added
-- CustomTkinter desktop GUI producing measurement-accurate tag/label PDFs from
-  CSV input (one label per page).
-- Configurable label geometry, built-in and TTF fonts, per-line sizes /
-  vertical offsets / hex colors, optional 2- or 4-hole rivet punches, and an
-  Inches/Points units toggle.
+- The CustomTkinter app takes a CSV and creates a PDF with one page per label at the size you specify.
+- Choose the label dimensions and a built-in or TTF font. Set the size, vertical offset and hex color for each line. Switch between inches and points and add an optional 2- or 4-hole rivet pattern.
 - The CSV reader detects delimiters and strips the UTF-8 BOM. You can map headers, save and load JSON templates, keep your settings and preview changes at 150 DPI.
 
 ### Security
