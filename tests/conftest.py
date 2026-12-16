@@ -17,5 +17,4 @@ def _load_module():
 
 @pytest.fixture(scope="session")
 def tag():
-    """The application module, loaded once per test session."""
     return _load_module()

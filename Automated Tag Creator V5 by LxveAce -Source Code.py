@@ -21,7 +21,7 @@ __version__ = "5.1.0"
 APP_TITLE = "Automated Tag Creator V5 by LxveAce"
 
 DEFAULT_SETTINGS = {
-    "use_inches": True,  # True => inches, False => points (for line sizes & heights)
+    "use_inches": True,
     "font_name": "",
     "font_path": None,
     "label_width_in": 0.0,
@@ -37,7 +37,6 @@ DEFAULT_SETTINGS = {
     "font_sizes": ["0", "0", "0", "0"],
     "heights": ["0", "0", "0", "0"],
     "line_colors": ["#000000", "#000000", "#000000", "#000000"],
-    # <auto> tries header names before column positions.
     "header_map": ["<auto>", "<auto>", "<auto>", "<auto>"],
     "preview_from_csv": False,
 }
@@ -122,7 +121,6 @@ def parse_hex_color(hex_str: str) -> Tuple[float, float, float]:
     return (r, g, b)
 
 def _to_float(val) -> float:
-    """Treat blank or invalid input as zero."""
     try:
         if hasattr(val, "get"):
             val = val.get()
@@ -191,7 +189,7 @@ def _sniff_delimiter(path: str) -> str:
             n = len(next(csv.reader([header], delimiter=d)))
         except Exception:
             n = 1
-        if n > best_fields:      # first candidate to split wins; a later tie can't override
+        if n > best_fields:
             best, best_fields = d, n
     return best
 
@@ -222,7 +220,7 @@ def robust_read_csv(path: str) -> pd.DataFrame:
     return df
 
 def _cell(val) -> str:
-    """Use the first match for duplicate columns and leave missing cells blank."""
+    """Duplicate headers can turn a single lookup into a Series."""
     if isinstance(val, pd.Series):
         val = val.iloc[0] if len(val) else ""
     return "" if pd.isna(val) else str(val)

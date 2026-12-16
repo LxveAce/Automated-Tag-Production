@@ -1,4 +1,3 @@
-"""CSV, layout and PDF checks run without a Tk window."""
 import re
 
 import pytest
@@ -7,8 +6,7 @@ import pytest
 def _page_count(pdf_path):
     with open(str(pdf_path), "rb") as f:
         data = f.read()
-    # reportlab writes one "/Type /Page" object per page (the pages tree node is
-    # "/Type /Pages", which the trailing word boundary excludes).
+    # The boundary excludes the PDF tree node named /Pages.
     return len(re.findall(rb"/Type\s*/Page\b", data))
 
 
@@ -85,7 +83,6 @@ def test_robust_read_csv_single_column(tag, tmp_path):
 
 
 def test_robust_read_csv_missing_cell_still_empty(tag, tmp_path):
-    # An empty cell should print as a blank line.
     p = tmp_path / "gap.csv"
     p.write_text("Line1,Line2\nAlice,\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))

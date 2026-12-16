@@ -1,10 +1,4 @@
-"""Check CSV and settings handling without starting the GUI.
-
-Pandas can mistake literal label text for missing data. Excel files may
-use cp1252, quoted delimiters or headers that differ only in whitespace.
-Padding must leave the defaults intact. A failed save must report failure,
-and a corrupt settings file must survive as a backup.
-"""
+"""Excel exports can use cp1252, quoted separators or headers that differ only in whitespace."""
 import json
 
 import pytest
@@ -47,7 +41,6 @@ def test_csv_duplicate_stripped_headers_do_not_crash(tag, tmp_path):
 
 
 def test_sniff_quoted_comma_header_picks_real_delimiter(tag, tmp_path):
-    # The comma in the quoted header belongs to the field.
     p = tmp_path / "q.csv"
     p.write_text('"Size, mm";Weight\n"10, x";5\n', encoding="utf-8")
     df = tag.robust_read_csv(str(p))

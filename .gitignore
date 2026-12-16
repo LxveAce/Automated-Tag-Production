@@ -20,7 +20,7 @@ version.txt
 .coverage
 htmlcov/
 
-# OS / editor cruft
+# Local editor and operating system files
 .DS_Store
 Thumbs.db
 .idea/

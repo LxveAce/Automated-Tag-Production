@@ -1,2 +1,2 @@
-# Development / test dependencies (in addition to requirements.txt)
+# Install alongside requirements.txt for tests.
 pytest

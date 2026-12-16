@@ -58,8 +58,6 @@ if exist "icon.ico" (
   echo Using icon.ico
 )
 
-REM PyInstaller needs explicit paths for bundled templates and fonts.
-REM set ADD_DATA=--add-data "templates\default.json;templates" --add-data "fonts\MyFont.ttf;fonts"
 set ADD_DATA=
 
 >version.txt echo %APP_NAME% build on %date% %time%

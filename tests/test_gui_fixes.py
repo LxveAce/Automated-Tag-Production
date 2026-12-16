@@ -1,4 +1,4 @@
-"""The withdrawn Tk window is shared. Preview offsets were checked by inspection."""
+"""Tests share one withdrawn Tk window. Each test sets its own widget values."""
 import importlib.util
 import os
 import tempfile
@@ -56,7 +56,7 @@ def test_pick_color_normalizes_invalid_hex_and_never_crashes(app):
 
     def fake_askcolor(color=None, title=None):
         captured["color"] = color
-        return (None, None)                     # user cancels
+        return (None, None)
 
     _patch_askcolor(tag, fake_askcolor)
     app.outline_color.set("12345")              # Tk rejects this as -initialcolor
@@ -94,7 +94,7 @@ def test_mapping_ui_preserves_user_selection_across_rebuild(app, tmp_path):
     p = tmp_path / "map.csv"
     p.write_text("Part,Qty\nA,1\n", encoding="utf-8")
     app.num_lines.set("2")
-    app.csv_path.set(str(p))                     # trace rebuilds the mapping UI from the columns
+    app.csv_path.set(str(p))
     app._refresh_mapping_ui()
     app.header_map_vars[0].set("Part")
     app._refresh_mapping_ui()
