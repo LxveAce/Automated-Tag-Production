@@ -127,6 +127,14 @@ See [CHANGELOG.md](CHANGELOG.md). The app reads its version from `__version__` i
 
 ---
 
+## Credits
+
+Python by Guido van Rossum and contributors supplies the runtime ([PSF License](https://github.com/python/cpython/blob/3.12/LICENSE)). Tom Schimansky's [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter/blob/master/LICENSE) (MIT) provides the desktop controls. Andy Robinson, Robin Becker and the ReportLab team make the PDF output possible with [ReportLab](https://www.reportlab.com/) (BSD-3-Clause).
+
+Thanks to the pandas developers (BSD-3-Clause) for CSV handling and to Jeffrey A. Clark and the Pillow contributors (MIT-CMU) for the preview. Pillow continues the work of Fredrik Lundh, Secret Labs AB and the PIL contributors.
+
+Hartmut Goebel, Giovanni Bajo, David Vierra, David Cortesi, Martin Zibricky and the PyInstaller contributors provide the packaging tool (GPLv2 or later with a distribution exception). Holger Krekel and the pytest contributors provide the test runner (MIT). The Windows test job uses GitHub's [checkout](https://github.com/actions/checkout/blob/v4/LICENSE) and [setup-python](https://github.com/actions/setup-python/blob/v5/LICENSE) actions, both MIT-licensed.
+
 ## License
 
 The MIT license is in [LICENSE](LICENSE).
