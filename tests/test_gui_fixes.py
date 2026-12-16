@@ -1,8 +1,4 @@
-"""Exercise the TagApp widgets in one withdrawn Tk window.
-
-Each test sets the state it relies on. The vertical offset in _render_preview
-was checked by inspection. PIL and ReportLab use opposite y directions.
-"""
+"""The withdrawn Tk window is shared. Preview offsets were checked by inspection."""
 import importlib.util
 import os
 import tempfile
@@ -44,12 +40,12 @@ def app():
 def test_units_toggle_preserves_physical_size(app):
     app.use_inches.set(True)
     app.units_segment.set("Inches")
-    app.font_sizes_vars[0].set("0.5")           # 0.5 in
+    app.font_sizes_vars[0].set("0.5")
     app.heights_vars[0].set("0.25")
-    app._on_units_change("Points")              # -> multiply by 72
+    app._on_units_change("Points")
     assert abs(float(app.font_sizes_vars[0].get()) - 36.0) < 1e-6
     assert abs(float(app.heights_vars[0].get()) - 18.0) < 1e-6
-    app._on_units_change("Inches")              # -> divide by 72, round-trips
+    app._on_units_change("Inches")
     assert abs(float(app.font_sizes_vars[0].get()) - 0.5) < 1e-6
     assert abs(float(app.heights_vars[0].get()) - 0.25) < 1e-6
 
@@ -63,12 +59,12 @@ def test_pick_color_normalizes_invalid_hex_and_never_crashes(app):
         return (None, None)                     # user cancels
 
     _patch_askcolor(tag, fake_askcolor)
-    app.outline_color.set("12345")              # garbage: would raise TclError as -initialcolor
-    app._pick_color(app.outline_color)          # must not raise
-    assert captured["color"] == "#000000"       # normalized, not the garbage
+    app.outline_color.set("12345")              # Tk rejects this as -initialcolor
+    app._pick_color(app.outline_color)
+    assert captured["color"] == "#000000"
     app.outline_color.set("#aabbcc")
     app._pick_color(app.outline_color)
-    assert captured["color"] == "#aabbcc"       # a valid hex is passed through
+    assert captured["color"] == "#aabbcc"
 
 
 def test_pick_color_catches_tclerror_from_bad_initial(app):
@@ -83,15 +79,15 @@ def test_pick_color_catches_tclerror_from_bad_initial(app):
 
     _patch_askcolor(tag, raising_then_ok)
     app.outline_color.set("#aabbcc")
-    app._pick_color(app.outline_color)          # the except must retry with black, not crash
+    app._pick_color(app.outline_color)
     assert calls["n"] == 2
 
 
 def test_refresh_preview_invalidates_cached_dataframe(app):
     app.df = "STALE-SENTINEL"
-    app.csv_path.set("")                         # empty -> render won't reload, leaving df cleared
+    app.csv_path.set("")                         # An empty path prevents a reload.
     app._refresh_preview()
-    assert app.df != "STALE-SENTINEL"            # the cache was invalidated (re-read on next render)
+    assert app.df != "STALE-SENTINEL"
 
 
 def test_mapping_ui_preserves_user_selection_across_rebuild(app, tmp_path):
@@ -100,8 +96,8 @@ def test_mapping_ui_preserves_user_selection_across_rebuild(app, tmp_path):
     app.num_lines.set("2")
     app.csv_path.set(str(p))                     # trace rebuilds the mapping UI from the columns
     app._refresh_mapping_ui()
-    app.header_map_vars[0].set("Part")           # user picks a real column for line 1
-    app._refresh_mapping_ui()                    # a rebuild (e.g. another keystroke) must keep it
+    app.header_map_vars[0].set("Part")
+    app._refresh_mapping_ui()
     assert app.header_map_vars[0].get() == "Part"
 
 
@@ -124,11 +120,10 @@ def test_run_warns_when_custom_ttf_cannot_load(app, tmp_path):
     app._run()
 
     assert seen["error"] is None, f"_run errored: {seen['error']}"
-    # The font-fallback warning fired; the plain "Success" dialog did NOT (the "Saved"
-    # info from _save_all_settings is expected and unrelated).
+    # Saving settings can show a separate Saved dialog.
     assert len(seen["warn"]) == 1
     assert "Success" not in seen["info"]
-    assert pdf.exists()                          # the PDF was still produced (in Helvetica)
+    assert pdf.exists()
 
 
 def _patch_askcolor(tag, fn):

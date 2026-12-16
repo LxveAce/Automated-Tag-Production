@@ -1,10 +1,6 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-The application version is single-sourced as `__version__` in
-`Automated Tag Creator V5 by LxveAce -Source Code.py`.
+I use [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) to record notable changes. The version comes from `__version__` in `Automated Tag Creator V5 by LxveAce -Source Code.py`.
 
 ## [Unreleased]
 
@@ -13,50 +9,22 @@ The application version is single-sourced as `__version__` in
 ### Added
 - `.gitignore` covering Python caches, virtual environments, and PyInstaller
   build artifacts (`build/`, `dist/`, `*.spec`, `version.txt`).
-- Single source of truth for the app name/version via `__version__` and
-  `APP_TITLE` constants; the GUI window title and header now reference
-  `APP_TITLE`.
-- `tests/` pytest suite exercising the pure/core functions (hex-color parsing,
-  safe float parsing, robust CSV intake, per-line text mapping) plus the
-  `generate_labels` page-count and empty-CSV invariants, with a
-  `requirements-dev.txt`.
+- The window title and header use `APP_TITLE`. The app name and version now live in `APP_TITLE` and `__version__`.
+- The pytest suite in `tests/` checks hex colors, float parsing, CSV input and line mapping. It also checks the page count and empty files in `generate_labels`. Install test dependencies from `requirements-dev.txt`.
 
 ### Changed
-- The per-user settings folder is now named after the app
-  (`%APPDATA%\AutomatedTagCreator` on Windows, `~/.automated_tag_creator`
-  elsewhere), and the bootstrapper builds under a matching name. If you used an
-  earlier build, your last-used settings won't carry over. The app opens with
-  its defaults and re-saves on the next generate.
+- **Your old settings won't carry over.** The settings folder now uses the app name, as does the bootstrapper build. On Windows, settings live in `%APPDATA%\AutomatedTagCreator`. Other systems use `~/.automated_tag_creator`. The first run opens with the defaults and saves your settings when you generate labels.
+- `generate_labels` now calls `showPage()` once per row. The old tile calculations made no difference because the page and the label are the same size.
 
 ### Fixed
-- `parse_hex_color` (and the live-preview color parser) now return the
-  documented black fallback for non-hex characters (e.g. `#GGGGGG`) instead of
-  raising `ValueError`.
-- `generate_labels` now rejects an empty / header-only CSV with a clear error
-  instead of silently producing a 0-page, unopenable PDF that the UI reported
-  as a success.
-- The Bootstrapper build script now points `APP_PY` at the real
-  `-Source Code` source filename, so the one-click PyInstaller build can find
-  the source.
-- `robust_read_csv` now reads every column as text (`dtype=str`), so label
-  identifiers such as `007` or `1.50` print verbatim instead of being
-  reformatted (to `7` / `1.5`) by pandas type inference; blank cells still
-  render as empty lines.
-- `robust_read_csv` no longer shreds single-column CSVs. Delimiter detection
-  now uses a restricted header-based sniff (comma/semicolon/tab/pipe) that
-  falls back to comma, replacing `csv.Sniffer`, which mis-detected a delimiter
-  inside single-column files (e.g. splitting `Name` into `['Na', 'e']`).
-
-### Changed
-- Simplified the vestigial multi-tile page bookkeeping in `generate_labels` to
-  an explicit one-page-per-row `showPage()`. Behavior-preserving: the PDF page
-  size already equals the label size, so exactly one label was ever drawn per
-  page.
+- `parse_hex_color` and the preview use the documented black fallback for invalid colors such as `#GGGGGG`. These used to raise `ValueError`.
+- `generate_labels` reports an error for empty CSVs and files with just a header. The app used to report success even though the zero-page PDF wouldn't open.
+- The bootstrapper's `APP_PY` now includes `-Source Code` so PyInstaller can find the file.
+- `robust_read_csv` reads every column as text with `dtype=str`. Values such as `007` and `1.50` used to print as `7` and `1.5`. Blank cells still print as empty lines.
+- `csv.Sniffer` could split a single-column header like `Name` into `['Na', 'e']`. Now `robust_read_csv` checks the header for a comma, semicolon, tab or pipe and defaults to a comma.
 
 ### Removed
-- `This is what i do.txt`, an informal setup and usage note fully superseded by the
-  overhauled `README.md` (install, CSV format, and the one-click EXE build are
-  all documented there).
+- `README.md` now covers installation, CSV format and the one-click EXE build, replacing `This is what i do.txt`.
 
 ## [5.0.0] - 2025-12-23
 
@@ -68,9 +36,7 @@ Initial public release of the V5 tag/label PDF generator.
 - Configurable label geometry, built-in and TTF fonts, per-line sizes /
   vertical offsets / hex colors, optional 2- or 4-hole rivet punches, and an
   Inches/Points units toggle.
-- Robust CSV intake (delimiter inference + UTF-8 BOM stripping), header-mapping
-  UI, JSON template save/load, settings persistence, and a live 150-DPI
-  preview.
+- The CSV reader detects delimiters and strips the UTF-8 BOM. You can map headers, save and load JSON templates, keep your settings and preview changes at 150 DPI.
 
 ### Security
 - Scrubbed the author's legal name and personal email from the source code,

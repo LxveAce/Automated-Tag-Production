@@ -1,9 +1,4 @@
-"""Unit tests for the pure/core functions of the Tag Creator.
-
-These exercise the hardware-free logic (color parsing, float parsing, CSV
-intake, per-line text mapping) and the PDF generator invariants (page count ==
-row count, empty-CSV guard, hole variants). No GUI is instantiated.
-"""
+"""CSV, layout and PDF checks run without a Tk window."""
 import re
 
 import pytest
@@ -90,8 +85,7 @@ def test_robust_read_csv_single_column(tag, tmp_path):
 
 
 def test_robust_read_csv_missing_cell_still_empty(tag, tmp_path):
-    # dtype=str must not turn a blank cell into the literal "nan"; it should
-    # remain missing so pick_text_for_line renders "".
+    # An empty cell should print as a blank line.
     p = tmp_path / "gap.csv"
     p.write_text("Line1,Line2\nAlice,\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))
@@ -111,7 +105,6 @@ def test_pick_text_for_line_name_variant(tag, tmp_path):
     p.write_text("Name,Line2\nAlice,Bob\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))
     row = df.iloc[0]
-    # line index 1 -> "Line2" column present via <auto>
     assert tag.pick_text_for_line(df, row, 1, "<auto>") == "Bob"
 
 
@@ -120,7 +113,6 @@ def test_pick_text_for_line_positional_fallback(tag, tmp_path):
     p.write_text("Name,Other\nAlice,Bob\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))
     row = df.iloc[0]
-    # No Line1 column and unknown selection -> positional (index 0)
     assert tag.pick_text_for_line(df, row, 0, "<auto>") == "Alice"
     assert tag.pick_text_for_line(df, row, 0, "Missing") == "Alice"
 
@@ -152,7 +144,7 @@ def test_generate_labels_page_count_matches_rows(tag, tmp_path, rows):
 
 def test_generate_labels_rejects_empty_csv(tag, tmp_path):
     p = tmp_path / "empty.csv"
-    p.write_text("Line1,Line2\n", encoding="utf-8")  # header only
+    p.write_text("Line1,Line2\n", encoding="utf-8")
     out = tmp_path / "empty.pdf"
     with pytest.raises(ValueError):
         tag.generate_labels(str(p), str(out), [12, 12], [0, 0],

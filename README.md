@@ -18,7 +18,7 @@ Set the label size in inches and check the live preview. Set the font, size and 
 
 I built this because I was placing text by hand for every batch of equipment tags. Now I set the label size to match the stock, adjust the text placement and export the whole CSV in one click. Each PDF page holds one tag.
 
-It's a Windows desktop app with a CustomTkinter GUI, built on ReportLab (PDF), pandas (CSV intake), and Pillow (preview). Part of the [ExpertTags](https://experttags.com) label toolset.
+This Windows app is part of [ExpertTags](https://experttags.com). Thanks to the people behind CustomTkinter for the desktop controls, ReportLab for the PDFs, pandas for reading CSV files and Pillow for the preview.
 
 ---
 
@@ -66,7 +66,7 @@ python "Automated Tag Creator V5 by LxveAce -Source Code.py"
 
 ---
 
-## Quick-start workflow
+## Print your first batch
 
 1. Set **Label width (in)** and **Label height (in)** to non-zero values (e.g. `6` and `3`).
 2. Browse to your **Input CSV** and pick an **Output PDF** path.
@@ -80,7 +80,7 @@ python "Automated Tag Creator V5 by LxveAce -Source Code.py"
 
 ## CSV format
 
-Any delimiter (comma, semicolon, tab, or pipe) works, with or without a UTF-8 BOM. Each line on the label picks its text in this order:
+Use commas, semicolons, tabs or pipes, with or without a UTF-8 BOM. The app looks up the text for each line in this order.
 
 | Priority | How the column is chosen |
 |----------|--------------------------|
@@ -88,15 +88,15 @@ Any delimiter (comma, semicolon, tab, or pipe) works, with or without a UTF-8 BO
 | 2 | A column named `Line1`, `Line 1`, `line1`, `line_1`, `LINE1`, or `LINE 1` |
 | 3 | Positional fallback uses the column at index *i* for line *i* |
 
-A header-only or empty CSV is rejected with a clear error instead of producing an unopenable, 0-page PDF.
+Include at least one data row. An empty file or a header alone triggers an error because a zero-page PDF won't open.
 
 ---
 
 ## Build a standalone EXE
 
-**One-click:** run `Bootstrapper 1.1.1.bat`. It creates the venv, installs the requirements, and builds a one-file windowed EXE to a local (non-OneDrive) build folder, reporting the output path when it finishes.
+Run `Bootstrapper 1.1.1.bat` to create the virtual environment and install dependencies. It builds a single windowed EXE outside OneDrive and prints the local output path.
 
-**Manual**, inside an activated venv:
+To build it yourself, activate the virtual environment and run this command.
 
 ```powershell
 pyinstaller --noconfirm --onefile --windowed `
@@ -123,7 +123,7 @@ The executable lands in `dist\`. Useful flags: `--icon path\to\icon.ico` to embe
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). The version is single-sourced as `__version__` in the source file.
+See [CHANGELOG.md](CHANGELOG.md). The app reads its version from `__version__` in the Python file.
 
 ---
 

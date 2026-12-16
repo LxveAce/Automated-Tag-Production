@@ -22,7 +22,6 @@ def test_csv_preserves_na_like_literals(tag, tmp_path):
 
 
 def test_csv_blank_cell_still_empty(tag, tmp_path):
-    # na_filter=False must not turn a genuinely empty cell into anything but "".
     p = tmp_path / "gap.csv"
     p.write_text("Line1,Line2\nAlice,\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))
@@ -38,8 +37,7 @@ def test_csv_cp1252_fallback(tag, tmp_path):
 
 
 def test_csv_duplicate_stripped_headers_do_not_crash(tag, tmp_path):
-    # 'Part' and 'Part ' both strip to 'Part'; must dedupe instead of crashing
-    # pick_text_for_line with an ambiguous-Series ValueError.
+    # Trimming makes 'Part' and 'Part ' the same key.
     p = tmp_path / "dup.csv"
     p.write_text("Part,Part \nA,B\n", encoding="utf-8")
     df = tag.robust_read_csv(str(p))
@@ -49,7 +47,7 @@ def test_csv_duplicate_stripped_headers_do_not_crash(tag, tmp_path):
 
 
 def test_sniff_quoted_comma_header_picks_real_delimiter(tag, tmp_path):
-    # A semicolon file whose header carries a quoted comma must not sniff to comma.
+    # The comma in the quoted header belongs to the field.
     p = tmp_path / "q.csv"
     p.write_text('"Size, mm";Weight\n"10, x";5\n', encoding="utf-8")
     df = tag.robust_read_csv(str(p))
@@ -74,7 +72,7 @@ def _point_settings_at(tag, monkeypatch, path):
 def test_save_load_roundtrip(tag, tmp_path, monkeypatch):
     p = tmp_path / "settings.json"
     _point_settings_at(tag, monkeypatch, p)
-    s = tag.load_settings()                      # no file -> defaults
+    s = tag.load_settings()
     s["label_width_in"] = 3.5
     s["num_lines"] = 3
     assert tag.save_settings(s) is True
@@ -84,16 +82,15 @@ def test_save_load_roundtrip(tag, tmp_path, monkeypatch):
 
 
 def test_load_settings_does_not_corrupt_module_defaults(tag, tmp_path, monkeypatch):
-    # A pre-line_colors file (omits line_colors) with num_lines=6: the pad loop must
-    # NOT grow the shared module-global default list via an aliased shallow copy.
+    # Older templates omit line_colors, so padding can affect shared defaults.
     p = tmp_path / "settings.json"
     p.write_text(json.dumps({"num_lines": 6, "header_map": []}), encoding="utf-8")
     _point_settings_at(tag, monkeypatch, p)
     before = list(tag.DEFAULT_SETTINGS["line_colors"])
     out = tag.load_settings()
-    assert len(out["line_colors"]) == 6                       # the loaded copy is padded
+    assert len(out["line_colors"]) == 6
     assert len(out["header_map"]) == 6
-    assert tag.DEFAULT_SETTINGS["line_colors"] == before      # module default UNCHANGED
+    assert tag.DEFAULT_SETTINGS["line_colors"] == before
     assert len(tag.DEFAULT_SETTINGS["line_colors"]) == 4
 
 
@@ -105,10 +102,10 @@ def test_save_settings_reports_failure_and_keeps_original(tag, tmp_path, monkeyp
     def boom(*a, **k):
         raise OSError("disk full")
 
-    monkeypatch.setattr(tag.json, "dump", boom)             # fail mid-write
-    assert tag.save_settings({"new": 1}) is False           # honest failure, not a false success
-    assert p.read_text(encoding="utf-8") == '{"good": true}'  # original intact (atomic temp write)
-    assert not (tmp_path / "settings.json.tmp").exists()      # temp cleaned up
+    monkeypatch.setattr(tag.json, "dump", boom)
+    assert tag.save_settings({"new": 1}) is False
+    assert p.read_text(encoding="utf-8") == '{"good": true}'
+    assert not (tmp_path / "settings.json.tmp").exists()
 
 
 def test_corrupt_settings_backed_up_not_silently_lost(tag, tmp_path, monkeypatch):
@@ -116,9 +113,9 @@ def test_corrupt_settings_backed_up_not_silently_lost(tag, tmp_path, monkeypatch
     p.write_text("{not valid json", encoding="utf-8")
     _point_settings_at(tag, monkeypatch, p)
     out = tag.load_settings()
-    assert out["num_lines"] == 4                              # degraded to defaults
-    assert (tmp_path / "settings.json.corrupt").exists()      # bad file preserved, not discarded
-    assert not p.exists()                                     # canonical path freed for a clean save
+    assert out["num_lines"] == 4
+    assert (tmp_path / "settings.json.corrupt").exists()
+    assert not p.exists()
 
 
 import os
@@ -146,9 +143,7 @@ def test_resolve_font_reports_fallback_on_bad_ttf(tag, tmp_path):
 
 @pytest.mark.skipif(not os.path.exists(_WIN_TTF), reason="needs a system TTF")
 def test_resolve_font_distinct_files_never_collide(tag, tmp_path):
-    # Two DIFFERENT files with the same basename ("Arial.ttf") — and both requested under
-    # the same "Helvetica" name — must register under DISTINCT names so the second file's
-    # glyphs are not silently reused from the first (the in-session cache collision).
+    # ReportLab caches glyphs by registered name even across directories.
     a = tmp_path / "dirA" / "Arial.ttf"
     b = tmp_path / "dirB" / "Arial.ttf"
     a.parent.mkdir()
@@ -165,13 +160,11 @@ def test_resolve_font_distinct_files_never_collide(tag, tmp_path):
 def test_fit_font_pt_shrinks_overflow_and_leaves_short_text(tag):
     from reportlab.pdfbase import pdfmetrics
     text = "X" * 40
-    # 40 chars at 72pt is far wider than a 200pt box -> shrink to fit (well above the 1pt floor).
+    # At 72 pt this text exceeds 200 pt without hitting the 1 pt minimum.
     fitted = tag._fit_font_pt("Helvetica", text, 72.0, 200.0)
     assert 1.0 < fitted < 72.0
     assert pdfmetrics.stringWidth(text, "Helvetica", fitted) <= 200.0 + 0.5
-    # Short text within the box is never grown.
     assert tag._fit_font_pt("Helvetica", "Hi", 12.0, 500.0) == 12.0
-    # Degenerate inputs pass through unchanged.
     assert tag._fit_font_pt("Helvetica", "", 12.0, 100.0) == 12.0
     assert tag._fit_font_pt("Helvetica", "Hi", 12.0, 0.0) == 12.0
 

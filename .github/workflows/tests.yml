@@ -1,10 +1,6 @@
 name: tests
 
-# Run the pytest suite (tests/test_core.py, test_audit_fixes.py, test_gui_fixes.py) on every push / PR so
-# a fixed regression can't silently re-land. Windows because the app is a Windows Tk/CustomTkinter tool and
-# the tests load the GUI module by path (tests/conftest.py) — Tk imports work on a Windows runner without a
-# virtual display. The app is only instantiated under `if __name__ == "__main__"`, so loading the module
-# for tests never opens a window.
+# The test fixtures import Tk on Windows without a virtual display.
 on:
   push:
   pull_request:

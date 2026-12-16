@@ -1,8 +1,4 @@
-"""Shared test fixtures.
-
-The application lives in a single source file whose name contains spaces, so it
-is loaded by path via importlib rather than a normal import.
-"""
+"""The app filename contains spaces, so the fixture imports it by path."""
 import importlib.util
 import os
 
